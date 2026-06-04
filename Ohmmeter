@@ -1,0 +1,42 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+const float Rref = 10000.0; // 10k reference resistor
+
+void setup() {
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.clearDisplay();
+}
+
+void loop() {
+
+  int adc = analogRead(A0);
+  float voltage = adc * (5.0 / 1023.0);
+
+  float Rx = (voltage * Rref) / (5.0 - voltage);
+
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(SSD1306_WHITE);
+
+  display.setCursor(0,0);
+  display.print("R:");
+
+  if (Rx < 1000) {
+    display.print((int)Rx);
+    display.print(" Ohm");
+  }
+  else {
+    display.print(Rx / 1000.0, 2);
+    display.print("k");
+  }
+
+  display.display();
+  delay(500);
+}
